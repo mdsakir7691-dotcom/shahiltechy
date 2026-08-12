@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>IMO Recharge • Fast And Secured</title>
+    <!-- Firebase SDKs for Admin Auth & Realtime Database -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(145deg, #f0f4fe 0%, #e8edf8 100%);
+            min-height: 100vh;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(16px);
+            border-radius: 2.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            margin: 0 auto 1.5rem;
+            padding: 1.8rem;
+        } */
+
+        .hero h1 {
+            font-size: 2rem;
+            background: linear-gradient(130deg, #4a1d6d, #7b2d8e, #9b4d96);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .input-with-help {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .input-with-help input {
+            flex: 1;
+            margin: 0;
+        }
+
+        .help-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #eef2ff, #e2e8f0);
+            border: 1px solid #cbd5e6;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #0a58ca;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== BEAUTIFIED DIAMOND PACK GRID ===== */
+        .diamond-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 110px);
+            gap: 10px;
+            justify-content: center;
+            margin: 0.4rem 0;
+            /* Enclose all boxes in a rectangle */
+            border: 2px solid #28b908;
+            border-radius: 1.6rem;
+            padding: 2px;
+            background: rgba(194, 201, 192, 0.1);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .diamond-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(130px, 180px));
+            /* ← wider columns */
+            gap: 14px;
+            margin: 0 auto;
+            border: 1px solid #d1d5db;
+            border-radius: 1.2rem;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            justify-content: center;
+        }
+
+        .diamond-option {
+            background: white;
+            border-radius: 1.4rem;
+            padding: 0.9rem 0.3rem;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            /* ← CRITICAL for tick positioning */
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(123, 45, 142, 0.12);
+        }
+
+        /* Premium Gradient Border Effect */
+        .diamond-option::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 1.5rem;
+            padding: 2px;
+            background: linear-gradient(135deg, #c77dff, #7b2d8e, #4a1d6d, #9b4d96);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .diamond-option:hover::before {
+            opacity: 1;
+        }
+
+        .diamond-option:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(123, 45, 142, 0.25);
+        }
+
+        .diamond-option.selected {
+            background: linear-gradient(145deg, #f3e8ff, #e9d5ff);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 8px 30px rgba(123, 45, 142, 0.3);
+            border-color: #7b2d8e;
+            overflow: visible;
+            /* Allow tick to be fully visible */
+        }
+
+        .diamond-option:active {
+            transform: scale(0.95);
+            transition-duration: 0.1s;
+        }
+
+        /* Diamond icon with glow */
+        .diamond-icon {
+            display: inline-block;
+            background: radial-gradient(circle at 30% 35%, #c77dff, #7b2d8e, #4a1d6d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 0.8rem;
+            filter: drop-shadow(0 2px 8px rgba(123, 45, 142, 0.2));
+            transition: transform 0.3s ease;
+        }
+
+        .diamond-option:hover .diamond-icon {
+            transform: scale(1.15) rotate(-5deg);
+        }
+
+        .diamond-option.selected .diamond-icon {
+            transform: scale(1.1);
+            filter: drop-shadow(0 4px 12px rgba(123, 45, 142, 0.4));
+        }
+
+        .diamond-qty {
+            font-size: 1.2rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #1e293b;
+            transition: color 0.3s ease;
+        }
+
+        .diamond-option:hover .diamond-qty {
+            color: #4a1d6d;
+        }
+
+        .diamond-price {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #2c3e66;
+            margin-top: 4px;
+            background: rgba(123, 45, 142, 0.06);
+            padding: 3px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .diamond-option:hover .diamond-price {
+            background: rgba(123, 45, 142, 0.15);
+            color: #4a1d6d;
+        }
+
+        .diamond-option.selected .diamond-price {
+            background: rgba(123, 45, 142, 0.15);
+            color: #4a1d6d;
+        }
+
+        /* Pop effect on selection */
+        @keyframes diamondPop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+
+            100% {
+                transform: scale(1.03);
+            }
+        }
+
+        .diamond-option.selected {
+            animation: diamondPop 0.4s ease;
+        }
+
+
+
+        /* ===== SEARCH HISTORY SECTION ===== */
+        .history-section {
+            margin-top: 1.2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .history-search {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: #f8fafc;
+            border-radius: 3rem;
+            padding: 0.2rem 0.2rem 0.2rem 1.2rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .history-search:focus-within {
+            border-color: #7b2d8e;
+            box-shadow: 0 0 0 3px rgba(123, 45, 142, 0.15);
+        }
+
+        .history-search input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 0.7rem 0;
+            font-size: 0.95rem;
+            outline: none;
+            margin: 0;
+            border-radius: 0;
+            width: auto;
+        }
+
+        .history-search button {
+            width: auto;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2.5rem;
+            background: linear-gradient(145deg, #7b2d8e, #4a1d6d);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .history-search button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 15px rgba(123, 45, 142, 0.3);
+        }
+
+        .history-search button:active {
+            transform: scale(0.95);
+        }
+
+        /* History Results */
+        .history-results {
+            margin-top: 0.8rem;
+            max-height: 250px;
+            overflow-y: auto;
+            border-radius: 1rem;
+            background: #f8fafc;
+            padding: 0.5rem;
+            display: none;
+        }
+
+        .history-results.show {
+            display: block;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            font-size: 0.85rem;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item .h-order {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .history-item .h-diamonds {
+            color: #4a1d6d;
+            font-weight: 600;
+        }
+
+        .history-item .h-amount {
+            color: #2c3e66;
+        }
+
+        .history-item .h-date {
+            color: #888;
+            font-size: 0.75rem;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 1.5rem 0;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .history-loading {
+            text-align: center;
+            padding: 1rem 0;
+            color: #7b2d8e;
+            font-size: 0.9rem;
+        }
+
+        /* Custom scrollbar for history */
+        .history-results::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-results::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .history-results::-webkit-scrollbar-thumb {
+            background: #c77dff;
+            border-radius: 10px;
+        }
+
+        .history-results::-webkit-scrollbar-thumb:hover {
+            background: #7b2d8e;
+        }
+
+        .manual-control {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin: 0.5rem 0 1rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stepper-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            border-radius: 3rem;
+            border: 1px solid #cbd5e6;
+            padding: 0.2rem;
+        }
+
+        .stepper-btn {
+            background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: #7b2d8e;
+        }
+
+        .manual-diamond-input {
+            width: 100px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            outline: none;
+            color: #7b2d8e;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 1.6rem;
+            border: 1px solid #cbd5e6;
+            margin: 0.5rem 0;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #7b2d8e, #4a1d6d);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #aaa;
+        }
+
+        .btn-secondary {
+            background: #eef2ff;
+            color: #334155;
+            border: 1px solid #cbd5e6;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .vehicle-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .vehicle-grid {
+                grid-template-columns: 1fr 1fr;
+                /* or 1fr for single column if preferred */
+                gap: 0.5rem;
+            }
+        }
+
+        /* ==========================================================================
+   Registration Container - Full Width
+   ========================================================================== */
+        .registration-container {
+            max-width: 100%;
+            /* Remove the 900px limit */
+            margin: 0;
+            /* Remove auto centering margins */
+            padding: 1rem;
+            /* Reduce padding */
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border-light);
+        }
+
+        /* ==========================================================================
+   Vehicle Grid - Expand to full width
+   ========================================================================== */
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            /* Reduce gap for tighter look */
+            margin: 1rem 0;
+            /* Keep top/bottom margin, remove side margins */
+        }
+
+
+        .price-chip {
+            background: #eef2ff;
+            border-radius: 2rem;
+            padding: 0.7rem;
+            margin: 0.1rem 0;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .ticker-bar {
+            background: #eef2ffcc;
+            border-radius: 2rem;
+            padding: 0.5rem;
+            margin: 1rem 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .ticker-scroll {
+            display: inline-block;
+            animation: slideTicker 22s linear infinite;
+        }
+
+        @keyframes slideTicker {
+            0% {
+                transform: translateX(0%);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: #25D366;
+            width: 56px;
+            height: 56px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            text-decoration: none;
+            z-index: 99;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            z-index: 1000;
+            font-size: 0.9rem;
+            animation: fadeOut 2s ease forwards;
+        }
+
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 2rem;
+            max-width: 500px;
+            width: 90%;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3);
+            animation: modalPop 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .qr-container {
+            background: #f8fafc;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin: 1rem 0;
+            border: 1px dashed #7b2d8e;
+        }
+
+        .admin-badge {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: #7b2d8e;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 200;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-badge.logged-in {
+            background: #10b981;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+        }
+
+        th,
+        td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .status-paid {
+            color: green;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            color: orange;
+        }
+
+        .mark-paid-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            cursor: pointer;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .setting-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin: 0.5rem 0;
+        }
+
+        .setting-row input {
+            flex: 2;
+            margin: 0;
+        }
+
+        .setting-row button {
+            flex: 1;
+            margin: 0;
+        }
+
+        .maintenance-alert {
+            background-color: #ffebee;
+            color: #c62828;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+            border: 1px solid #ffcdd2;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.8;
+            }
+
+            50% {
+                opacity: 1;
+                background-color: #ffcdd2;
+            }
+
+            100% {
+                opacity: 0.8;
+            }
+        }
+
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .success-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .success-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 2rem;
+            padding: 2rem;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            animation: premiumPop 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes premiumPop {
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            80% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            animation: iconPulse 0.8s ease infinite alternate;
+        }
+
+        @keyframes iconPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+            }
+
+            100% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 15px rgba(16, 185, 129, 0);
+            }
+        }
+
+        .success-card h2 {
+            font-size: 1.8rem;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .success-card p {
+            color: #475569;
+            margin-bottom: 1rem;
+        }
+
+        .success-details {
+            background: #f1f5f9;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .whatsapp-redirect-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .status-polling {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 1000;
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            .diamond-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                padding: 12px;
+            }
+        }
+
+        /* ===== GRADIENT BORDER + TICK ===== */
+        .diamond-option.selected {
+            overflow: visible;
+        }
+
+
+
+        /* ===== TICK ELEMENT INSIDE DIAMOND BOX ===== */
+        .diamond-option {
+            position: relative;
+            /* Required for tick positioning */
+            background: white;
+            border-radius: 1.4rem;
+            padding: 0.9rem 0.3rem;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(123, 45, 142, 0.12);
+        }
+
+        .diamond-option.selected {
+            background: linear-gradient(145deg, #f3e8ff, #e9d5ff);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 8px 30px rgba(123, 45, 142, 0.3);
+            border-color: #7b2d8e;
+        }
+
+        /* Tick element inside the box */
+        .diamond-tick {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 14px;
+            color: #10b981;
+            background: #ffffff;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+            border: 2px solid #10b981;
+            font-weight: bold;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .diamond-option.selected .diamond-tick {
+            display: flex;
+        }
+
+        .diamond-option.selected::after {
+            content: "✔";
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            left: auto;
+            /* ← add this line */
+            font-size: 18px;
+            color: #10b981;
+            font-weight: bold;
+            opacity: 1;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- <div class="admin-badge" id="adminToggleBtn">🔐</div> -->
+    <div class="status-polling" id="statusPollingBar">⏳ Checking payment status...</div>
+
+    <div class="glass-card">
+        <div id="maintenanceAlert" style="display: none;" class="maintenance-alert">
+            ⚠️ The Web App temporarily is in maintenance mode ⚠️
+        </div>
+        <div class="hero">
+            <h1><span class="diamond-icon">💎</span> IMO Recharge</h1>
+            <p>Fast And Easy • Secured Environment</p>
+        </div>
+        <div class="input-field">
+            <label>🆔 IMO Profile ID (Numbers Only)</label>
+            <div class="input-with-help">
+                <input type="text" id="imoId" placeholder="Enter your IMO Profile ID (numbers only)" autocomplete="off"
+                    inputmode="numeric" pattern="[0-9]*">
+                <button class="help-btn" id="helpBtn">?</button>
+            </div>
+        </div>
+        <label>💎 Select Diamond Pack</label>
+        <div class="diamond-grid" id="diamondGrid"></div>
+        <div class="manual-control">
+            <div class="stepper-wrapper">
+                <button class="stepper-btn" id="decrementBtn">−</button>
+                <input type="number" id="manualQty" class="manual-diamond-input" value="100" min="1" step="1">
+                <button class="stepper-btn" id="incrementBtn">+</button>
+            </div>
+            <small style="display:block; margin-top:8px;">👉 Enter any number of diamonds | Minimum 10 diamonds required
+                to
+                proceed</small>
+        </div>
+        <div class="price-chip"><span>💰 Total Amount</span><span id="amountDisplay">₹0</span></div>
+        <button class="btn-primary" id="rechargeBtn">🚀 Proceed to Pay</button>
+        <div class="ticker-bar">
+            <div class="ticker-scroll" id="tickerText">Loading...</div>
+        </div>
+        <div class="flex-row" style="justify-content:space-between; margin:0.5rem 0;">
+            <span style="background:#eef2ff; padding:0.3rem 0.8rem; border-radius:2rem;">🔒 Secure</span>
+            <span style="background:#eef2ff; padding:0.3rem 0.8rem; border-radius:2rem;">⚡ Fast Delivery</span>
+            <span style="background:#eef2ff; padding:0.3rem 0.8rem; border-radius:2rem;">🕒 24/7 Support</span>
+        </div>
+        <div class="flex-row"
+            style="justify-content:space-between; background:#f1f5f9; border-radius:1.5rem; padding:0.7rem;">
+            <span>❓ Need help?</span>
+            <div style="display: flex; gap: 0.5rem;">
+                <button id="helpWhatsAppBtn"
+                    style="width:auto; background:#25D366; color:white; border:none; padding:0.3rem 1rem;">💬
+                    WhatsApp</button>
+                <button id="joinImoBtn"
+                    style="width:auto; background:#7b2d8e; color:white; border:none; padding:0.3rem 1rem;">👥 Join Us On
+                    Imo</button>
+            </div>
+        </div>
+        <footer style="font-size:0.6rem; text-align:center; margin-top:1rem;">✌️ it takes just a minute in diamond
+            delivery </footer>
+
+        <!-- ===== NEW SEARCH HISTORY SECTION ===== -->
+        <div class="history-section">
+            <div class="history-search">
+                <input type="text" id="historySearchInput" placeholder="🔍 Enter IMO ID to check purchases...">
+                <button id="historySearchBtn">Search</button>
+            </div>
+            <div id="historyResults" class="history-results">
+                <div id="historyContent"></div>
+            </div>
+        </div>
+        <!-- ===== END SEARCH HISTORY SECTION ===== -->
+
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>💎 Complete Payment</h3>
+            <div id="orderSummary"
+                style="background:#f8fafc; border-radius:1rem; padding:1rem; margin:1rem 0; text-align:left;"></div>
+            <button id="payNowBtn" class="btn-primary" style="background:#25D366; font-size:1.2rem; padding:1rem;">💸
+                Pay
+                Now</button>
+            <div class="qr-container">
+                <p>📲 <strong>UPI ID (Manual Pay):</strong></p>
+                <p id="upiIdDisplay"
+                    style="font-weight:bold; font-size:1rem; word-break:break-all; background:#f0f0f0; padding:0.5rem; border-radius:1rem; margin:0.5rem 0;">
+                    5122057670745SB1024@mairtel</p>
+                <button id="copyUpiBtn" style="width:auto; background:#7b2d8e; color:white; margin-top:0.3rem;">📋 Copy
+                    UPI
+                    ID</button>
+            </div>
+            <button id="closePaymentModal" class="btn-secondary" style="margin-top:0.5rem;">← Back</button>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div id="qrModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>📱 Scan to Pay</h3>
+            <div style="margin:1rem 0; padding:1rem; background:#f8fafc; border-radius:1rem;">
+                <p><strong>UPI ID:</strong> <span id="qrUpiId">5122057670745SB1024@mairtel</span></p>
+                <p><strong>Amount:</strong> ₹<span id="qrAmount">0</span></p>
+                <div
+                    style="margin:1rem auto; width:180px; height:180px; background:white; border-radius:1rem; display:flex; align-items:center; justify-content:center; border:1px dashed #7b2d8e; flex-direction:column;">
+                    <span style="font-size:3rem;">📱</span><span style="font-size:0.7rem;">Scan in UPI App</span>
+                </div>
+            </div>
+            <button id="closeQrModal" class="btn-primary">Close</button>
+        </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <!-- Tutorial Modal -->
+    <div id="tutorialModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>📱 How to find your IMO Profile ID?</h3>
+
+            <!-- GIF instead of YouTube -->
+            <div style="margin:1rem 0; border-radius:1rem; overflow:hidden; background:#f0f0f0;">
+                <img src="imo-tutorial.gif" alt="How to find IMO Profile ID"
+                    style="width:100%; height:auto; display:block;">
+            </div>
+
+            <!-- Optional: Text instructions -->
+            <div
+                style="background:#f8fafc; border-radius:0.8rem; padding:0.8rem; text-align:left; font-size:0.85rem; margin-bottom:0.5rem;">
+                <p><strong>📝 How to find your IMO ID:</strong></p>
+                <ol style="padding-left:1.2rem; margin:0.3rem 0;">
+                    <li>Open the IMO app</li>
+                    <li>Tap on your profile picture</li>
+                    <li>Your Profile ID is shown below your name</li>
+                    <li>Copy the numbers and paste in the field above</li>
+                </ol>
+            </div>
+
+            <button class="btn-primary" onclick="closeTutorial()" style="margin-top:0.5rem;">Got it! ✨</button>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div id="successOverlay" class="success-overlay">
+        <div class="success-card">
+            <div class="success-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                    stroke="white" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg></div>
+            <h2>Payment Successful! ✨</h2>
+            <p>Your transaction has been completed</p>
+            <div id="successOrderDetails" class="success-details"></div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="adminModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 90%; width: 550px;">
+            <h3>🔧 Admin Dashboard</h3>
+            <div id="adminLoginSection">
+                <p>Enter admin credentials</p><input type="email" id="adminEmail" placeholder="Email"><input
+                    type="password" id="adminPassword" placeholder="Password"><button id="adminLoginBtn"
+                    class="btn-primary">Login</button>
+                <div id="adminError" style="color:red;"></div>
+            </div>
+            <div id="adminPanelSection" style="display:none;">
+                <button id="adminLogoutBtn" class="btn-secondary">🚪 Logout</button>
+                <div style="background:#eef2ff; padding:0.8rem; border-radius:1rem; margin-bottom:1rem;">
+                    <h4>💰 Change UPI ID</h4>
+                    <div class="setting-row"><input type="text" id="adminUpiId" placeholder="Enter new UPI ID"
+                            value="5122057670745SB1024@mairtel"><button id="updateUpiBtn" class="btn-primary">Update UPI
+                            ID</button>
+                    </div>
+                </div>
+                <div style="background:#eef2ff; padding:0.8rem; border-radius:1rem; margin-bottom:1rem;">
+                    <h4>💎 Per Diamond Cost (Set Rate per Diamond)</h4>
+                    <div id="perDiamondRatesContainer"></div>
+                    <button id="saveRatesBtn" class="btn-primary">💾 Save Per Diamond Rates</button>
+                    <small>Pack price = Per Diamond Rate × Quantity (Saved to Firebase - visible to all users)</small>
+                </div>
+                <div style="background:#eef2ff; padding:0.8rem; border-radius:1rem; margin-bottom:1rem;">
+                    <h4>📢 Auto-Scrolling Ticker Message</h4>
+                    <div class="setting-row"><input type="text" id="adminTickerMsg"
+                            placeholder="Enter ticker message"><button id="updateTickerBtn" class="btn-primary">Update
+                            Ticker</button></div>
+                    <small>Separate multiple messages with | (pipe) symbol. Example: Welcome! | Best Rates | Fast
+                        Delivery</small>
+                </div>
+                <h4>📋 Orders</h4>
+                <div style="overflow-x:auto; max-height: 300px;">
+                    <table id="ordersTable">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>IMO ID</th>
+                                <th>Diamonds</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody"></tbody>
+                    </table>
+                </div>
+                <button id="toggleMaintenanceBtn" class="btn-secondary">Toggle Maintenance</button>
+            </div>
+            <button id="closeAdminModal" class="btn-secondary">Close</button>
+        </div>
+    </div>
+    <a href="#" id="floatWhatsApp" class="whatsapp-float">💬</a>
+
+    <script>
+        // ========== FIREBASE CONFIGURATION ==========
+        const firebaseConfig = {
+            apiKey: "AIzaSyBDWvXXaHURG6YOanj_WGcE6bdw29RwFwM",
+            authDomain: "imorecharge-17fd1.firebaseapp.com",
+            projectId: "imorecharge-17fd1",
+            storageBucket: "imorecharge-17fd1.firebasestorage.app",
+            messagingSenderId: "957946439435",
+            appId: "1:957946439435:web:8c6d5987b5d300561b240e",
+            measurementId: "G-XMZ9T2VYCF",
+            databaseURL: "https://imorecharge-17fd1-default-rtdb.firebaseio.com"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        // ========== FORCE CHROME FOR PAYMENT ==========
+        function isInWebView() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            return /wv/i.test(ua) || /WebView/i.test(ua) ||
+                /IMO/i.test(ua) || /WhatsApp/i.test(ua) || /FBAV/i.test(ua) ||
+                /Instagram/i.test(ua) || /Telegram/i.test(ua) || /Line/i.test(ua);
+        }
+
+        function openPaymentInChrome(paymentUrl) {
+            const chromeIntent = `intent://${paymentUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end;`;
+            try {
+                window.location.href = chromeIntent;
+            } catch (e) {
+                window.open(paymentUrl, '_blank');
+            }
+            showToast("Opening payment page in Chrome...");
+        }
+
+        document.addEventListener('click', function (e) {
+            const target = e.target.closest('a[href*="pay0.shop"], button[data-payment="true"]');
+            if (target) {
+                const href = target.href || target.dataset.paymentUrl;
+                if (href && href.includes('pay0.shop')) {
+                    e.preventDefault();
+                    openPaymentInChrome(href);
+                }
+            }
+        });
+
+        function handlePaymentLink(url) {
+            if (isInWebView()) {
+                openPaymentInChrome(url);
+            } else {
+                window.open(url, '_blank');
+            }
+        }
+
+        // ========== PAY0 CONFIGURATION ==========
+        const PAY0_API_URL = '/api/create-order';
+        const PAY0_CHECK_URL = '/api/check-order-status';
+        const DUMMY_MOBILE = "6203240682";
+
+        // ========== CONFIGURATION ==========
+        let CURRENT_UPI_ID = "5122057670745SB1024@mairtel";
+        const MERCHANT_NAME = "Niraj Communication";
+        const WHATSAPP_NUMBER = "916203240682";
+        const MIN_DIAMONDS = 10;
+
+        // ========== UPDATED PACK QUANTITIES (12 packs = 3 rows of 4) ==========
+        const packQuantities = [10, 50, 100, 200, 300, 500, 600, 700, 1000, 2000, 3000, 5000];
+
+        // ========== DEFAULT RATES MATCHING THE SCREENSHOT ==========
+        const defaultRates = {
+            10: 3.0,
+            50: 1.8,
+            100: 1.77,
+            200: 1.775,
+            300: 1.78,
+            500: 1.77,
+            600: 1.77,
+            700: 1.77,
+            1000: 1.77,
+            2000: 1.77,
+            3000: 1.76,
+            5000: 1.76
+        };
+
+        let perDiamondRates = {};
+        let creditPacks = [];
+        let tickerMessages = ["✨ fast and easy • Secure Payment", "💎 Best Diamond Rates", "⚡ Instant Recharge"];
+        let tickerMessageString = "✨ fast and easy • Secure Payment | 💎 Best Diamond Rates | ⚡ Instant Recharge";
+
+        let currentStepValue = 10;
+        let currentQty = 10; // Default selected pack
+        let currentAmount = 0;
+        let currentOrder = null;
+        let paymentInitiated = false;
+        let paymentCompleted = false;
+        let settings = { maintenanceMode: false };
+        let orders = [];
+        let currentAdmin = null;
+        let lockedPackRate = 1.76;
+        let lockedPackQty = 10;
+
+        // ========== LOAD PRICES AND TICKER FROM FIREBASE ==========
+        function loadPricesAndTickerFromFirebase() {
+            const ratesRef = db.ref('perDiamondRates');
+            ratesRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data && Object.keys(data).length > 0) {
+                    let changed = false;
+                    for (let qty of packQuantities) {
+                        if (data[qty] !== undefined && !isNaN(data[qty]) && data[qty] > 0) {
+                            if (perDiamondRates[qty] !== data[qty]) {
+                                perDiamondRates[qty] = data[qty];
+                                changed = true;
+                            }
+                        } else if (!perDiamondRates[qty]) {
+                            perDiamondRates[qty] = defaultRates[qty] || 1.76;
+                        }
+                    }
+                    if (changed) {
+                        generateCreditPacks();
+                        buildGrid();
+                        updateUI();
+                        showToast("💰 Prices updated from server!");
+                    } else if (Object.keys(perDiamondRates).length === 0) {
+                        for (let qty of packQuantities) {
+                            perDiamondRates[qty] = defaultRates[qty] || 1.76;
+                        }
+                        generateCreditPacks();
+                        buildGrid();
+                        updateUI();
+                    }
+                } else {
+                    for (let qty of packQuantities) {
+                        perDiamondRates[qty] = defaultRates[qty] || 1.76;
+                    }
+                    generateCreditPacks();
+                    buildGrid();
+                    updateUI();
+                    db.ref('perDiamondRates').set(perDiamondRates);
+                }
+            });
+
+            const tickerRef = db.ref('tickerMessages');
+            tickerRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.messages && Array.isArray(data.messages) && data.messages.length > 0) {
+                    tickerMessages = data.messages;
+                    tickerMessageString = tickerMessages.join(' | ');
+                    updateTickerDisplay();
+                } else if (data && typeof data === 'string') {
+                    tickerMessageString = data;
+                    tickerMessages = data.split('|').map(s => s.trim());
+                    updateTickerDisplay();
+                } else {
+                    tickerMessages = ["✨ Fast Delivery • Secure Payment", "💎 Best Diamond Rates", "⚡ Instant Recharge"];
+                    tickerMessageString = tickerMessages.join(' | ');
+                    updateTickerDisplay();
+                    db.ref('tickerMessages').set({ messages: tickerMessages });
+                }
+            });
+        }
+
+        // ========== MAINTENANCE MODE LISTENER ==========
+        function applyMaintenanceMode(isMaintenance) {
+            const maintenanceAlert = document.getElementById('maintenanceAlert');
+            const rechargeBtn = document.getElementById('rechargeBtn');
+            const diamondOptions = document.querySelectorAll('.diamond-option');
+            const manualQty = document.getElementById('manualQty');
+            const decrementBtn = document.getElementById('decrementBtn');
+            const incrementBtn = document.getElementById('incrementBtn');
+
+            if (isMaintenance) {
+                if (maintenanceAlert) {
+                    maintenanceAlert.style.display = 'block';
+                    maintenanceAlert.innerHTML = '⚠️ The Website is currently under maintenance. Please try again later. ⚠️';
+                }
+                if (rechargeBtn) {
+                    rechargeBtn.disabled = true;
+                    rechargeBtn.style.opacity = '0.6';
+                    rechargeBtn.style.cursor = 'not-allowed';
+                }
+                diamondOptions.forEach(el => {
+                    el.style.pointerEvents = 'none';
+                    el.style.opacity = '0.5';
+                });
+                if (manualQty) manualQty.disabled = true;
+                if (decrementBtn) decrementBtn.disabled = true;
+                if (incrementBtn) incrementBtn.disabled = true;
+            } else {
+                if (maintenanceAlert) {
+                    maintenanceAlert.style.display = 'none';
+                }
+                if (rechargeBtn) {
+                    const minDiamonds = 10;
+                    const currentQty = parseInt(document.getElementById('manualQty')?.value || 100);
+                    if (currentQty >= minDiamonds) {
+                        rechargeBtn.disabled = false;
+                        rechargeBtn.style.opacity = '1';
+                        rechargeBtn.style.cursor = 'pointer';
+                    }
+                }
+                diamondOptions.forEach(el => {
+                    el.style.pointerEvents = 'auto';
+                    el.style.opacity = '1';
+                });
+                if (manualQty) manualQty.disabled = false;
+                if (decrementBtn) decrementBtn.disabled = false;
+                if (incrementBtn) incrementBtn.disabled = false;
+            }
+        }
+
+        db.ref('maintenanceMode').on('value', (snapshot) => {
+            const isMaintenance = snapshot.val() === true;
+            console.log('[MAINTENANCE] Mode:', isMaintenance ? 'ON' : 'OFF');
+            applyMaintenanceMode(isMaintenance);
+        });
+
+        db.ref('maintenanceMode').get().then((snapshot) => {
+            const isMaintenance = snapshot.val() === true;
+            console.log('[MAINTENANCE] Initial load - Mode:', isMaintenance ? 'ON' : 'OFF');
+            applyMaintenanceMode(isMaintenance);
+        });
+
+        function updateTickerDisplay() {
+            const tickerElement = document.getElementById('tickerText');
+            if (tickerElement) {
+                tickerElement.innerText = tickerMessageString;
+            }
+        }
+
+        function generateCreditPacks() {
+            creditPacks = [];
+            for (let qty of packQuantities) {
+                let rate = perDiamondRates[qty] || defaultRates[qty] || 1.76;
+                creditPacks.push({ qty: qty, price: Math.round(rate * qty) });
+            }
+            lockedPackRate = getPackRate(lockedPackQty);
+        }
+
+        function savePricesToFirebase() {
+            const ratesRef = db.ref('perDiamondRates');
+            ratesRef.set(perDiamondRates)
+                .then(() => showToast("✅ Prices saved to Firebase (all users can see)"))
+                .catch(err => {
+                    console.error('Firebase error details:', err);
+                    showToast("Error saving: " + err.message + " - Please check if you're logged in as admin");
+                });
+        }
+
+        function saveTickerToFirebase() {
+            const tickerRef = db.ref('tickerMessages');
+            tickerRef.set({ messages: tickerMessages })
+                .then(() => showToast("✅ Ticker message saved to Firebase"))
+                .catch(err => showToast("Error saving ticker: " + err.message));
+        }
+
+        function getPackRate(qty) {
+            return perDiamondRates[qty] || defaultRates[qty] || 1.76;
+        }
+
+        // ========== POLLING FUNCTIONALITY ==========
+        let statusPollingInterval = null;
+        let currentPollingOrderId = null;
+        let pollingAttempts = 0;
+        const MAX_POLLING_ATTEMPTS = 60;
+        const POLLING_INTERVAL_MS = 3000;
+
+        function showPollingStatus(show, message = "⏳ Checking payment status...") {
+            const pollingBar = document.getElementById('statusPollingBar');
+            if (pollingBar) {
+                if (show) {
+                    pollingBar.style.display = 'block';
+                    pollingBar.innerHTML = message;
+                } else {
+                    pollingBar.style.display = 'none';
+                }
+            }
+        }
+
+        function stopPolling() {
+            if (statusPollingInterval) {
+                clearInterval(statusPollingInterval);
+                statusPollingInterval = null;
+            }
+            currentPollingOrderId = null;
+            pollingAttempts = 0;
+            showPollingStatus(false);
+            console.log('[POLLING] Stopped');
+        }
+
+        async function checkPaymentStatus(orderId, orderData) {
+            try {
+                const response = await fetch(PAY0_CHECK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_id: orderId })
+                });
+                const data = await response.json();
+                console.log(`[POLLING] Attempt ${pollingAttempts}/${MAX_POLLING_ATTEMPTS} for ${orderId}:`, data);
+                showPollingStatus(true, `⏳ Checking payment... (${pollingAttempts}/${MAX_POLLING_ATTEMPTS})`);
+                const isSuccess = (data.status === 'COMPLETED') || (data.status === 'SUCCESS') ||
+                    (data.status === true && data.result?.txnStatus === 'SUCCESS') ||
+                    (data.result?.status === 'success') || (data.payment_status === 'success');
+                if (isSuccess) {
+                    console.log(`[POLLING] ✅ Payment SUCCESS for ${orderId}!`);
+                    stopPolling();
+                    if (orderData) {
+                        showSuccessAndRedirectToWhatsApp(orderData);
+                    } else if (currentOrder) {
+                        showSuccessAndRedirectToWhatsApp(currentOrder);
+                    }
+                    return true;
+                }
+                const isFailed = (data.status === 'FAILED') || (data.result?.txnStatus === 'FAILED') ||
+                    (data.payment_status === 'failed');
+                if (isFailed) {
+                    console.log(`[POLLING] ❌ Payment FAILED for ${orderId}`);
+                    stopPolling();
+                    showToast("❌ Payment failed. Please try again.");
+                    return false;
+                }
+                return null;
+            } catch (error) {
+                console.error('[POLLING] Error checking status:', error);
+                return null;
+            }
+        }
+
+        function startPollingOrderStatus(orderId, orderData) {
+            stopPolling();
+            currentPollingOrderId = orderId;
+            pollingAttempts = 0;
+            showPollingStatus(true, "⏳ Payment initiated. Verifying transaction...");
+            console.log(`[POLLING] Started for order: ${orderId}`);
+            statusPollingInterval = setInterval(async () => {
+                pollingAttempts++;
+                if (pollingAttempts >= MAX_POLLING_ATTEMPTS) {
+                    console.log(`[POLLING] Timeout after ${MAX_POLLING_ATTEMPTS} attempts for ${orderId}`);
+                    stopPolling();
+                    showToast("⚠️ Payment verification timeout. Please contact support with your Order ID: " + orderId);
+                    return;
+                }
+                const result = await checkPaymentStatus(orderId, orderData);
+                if (result === true || result === false) {
+                    return;
+                }
+            }, POLLING_INTERVAL_MS);
+        }
+
+        // ========== CORE FUNCTIONS ==========
+        function showToast(msg) {
+            let t = document.querySelector('.toast');
+            if (t) t.remove();
+            const div = document.createElement('div');
+            div.className = 'toast';
+            div.innerText = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        function updateProceedButtonState() {
+            const proceedBtn = document.getElementById('rechargeBtn');
+            if (currentQty < MIN_DIAMONDS) {
+                proceedBtn.disabled = true;
+                proceedBtn.style.opacity = '0.6';
+            } else {
+                proceedBtn.disabled = false;
+                proceedBtn.style.opacity = '1';
+            }
+        }
+
+        function getPriceForQuantity(qty) {
+            return Math.round(qty * lockedPackRate);
+        }
+
+        function updateUI() {
+            currentAmount = getPriceForQuantity(currentQty);
+            document.getElementById('amountDisplay').innerText = `₹${currentAmount}`;
+            document.getElementById('manualQty').value = currentQty;
+            document.querySelectorAll('.diamond-option').forEach(el => {
+                const q = parseInt(el.dataset.qty);
+                if (q === currentQty) el.classList.add('selected');
+                else el.classList.remove('selected');
+            });
+            updateProceedButtonState();
+        }
+
+        function updateMaintenanceUI() {
+            const maintenanceAlert = document.getElementById('maintenanceAlert');
+            if (settings.maintenanceMode) {
+                maintenanceAlert.style.display = 'block';
+                document.getElementById('rechargeBtn').disabled = true;
+                document.getElementById('manualQty').disabled = true;
+                document.getElementById('decrementBtn').disabled = true;
+                document.getElementById('incrementBtn').disabled = true;
+                document.getElementById('helpBtn').disabled = true;
+                document.querySelectorAll('.diamond-option').forEach(el => {
+                    el.style.pointerEvents = 'none';
+                    el.style.opacity = '0.5';
+                });
+            } else {
+                maintenanceAlert.style.display = 'none';
+                document.getElementById('rechargeBtn').disabled = false;
+                document.getElementById('manualQty').disabled = false;
+                document.getElementById('decrementBtn').disabled = false;
+                document.getElementById('incrementBtn').disabled = false;
+                document.getElementById('helpBtn').disabled = false;
+                document.querySelectorAll('.diamond-option').forEach(el => {
+                    el.style.pointerEvents = 'auto';
+                    el.style.opacity = '1';
+                });
+                updateProceedButtonState();
+            }
+        }
+
+        function generateOrderId() {
+            return 'IMO' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 1000);
+        }
+
+        function buildGrid() {
+            const grid = document.getElementById('diamondGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            creditPacks.forEach(pack => {
+                const div = document.createElement('div');
+                div.className = 'diamond-option';
+                if (currentQty === pack.qty) div.classList.add('selected');
+                div.dataset.qty = pack.qty;
+                div.innerHTML = `<div class="diamond-qty"><span class="diamond-icon">💎</span> ${pack.qty}</div>
+                <div class="diamond-price">₹${pack.price}</div>`;
+                div.onclick = () => {
+                    if (settings.maintenanceMode) return;
+                    currentQty = pack.qty;
+                    lockedPackRate = getPackRate(pack.qty);
+                    lockedPackQty = pack.qty;
+                    const stepMap = {
+                        10: 10,
+                        50: 50,
+                        100: 100,
+                        200: 200,
+                        300: 300,
+                        500: 500,
+                        600: 600,
+                        700: 700,
+                        1000: 1000,
+                        2000: 2000,
+                        3000: 3000,
+                        5000: 5000
+                    };
+                    currentStepValue = stepMap[pack.qty] || 10;
+                    updateUI();
+                    document.getElementById('manualQty').value = pack.qty;
+                };
+                grid.appendChild(div);
+            });
+        }
+
+        function redirectToWhatsApp(orderData) {
+            if (!orderData) return;
+
+            const whatsappNumber = "916203240682";
+            const msg = `Hello%2C%20I%20have%20completed%20payment%20for%20IMO%20recharge%0A%0A📌%20Order%20ID%3A%20${orderData.id}%0A👤%20IMO%20ID%3A%20${encodeURIComponent(orderData.imoId)}%0A💎%20Diamonds%3A%20${orderData.diamonds}%0A💰%20Amount%20Paid%3A%20₹${orderData.amount}%0A%0AUPI%20ID%3A%20${CURRENT_UPI_ID}%0A%0APlease%20verify%20and%20recharge%20manually.`;
+
+            const link = document.createElement('a');
+            link.href = `whatsapp://send?phone=${whatsappNumber}&text=${msg}`;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(() => {
+                document.body.removeChild(link);
+            }, 100);
+        }
+
+        async function proceedToPayment() {
+            if (settings.maintenanceMode) { showToast("🔧 Maintenance mode active."); return; }
+            if (currentQty < MIN_DIAMONDS) { showToast(`❌ Minimum ${MIN_DIAMONDS} diamonds required.`); return; }
+            const imoId = document.getElementById('imoId').value.trim();
+            if (!imoId || imoId.length < 3) { showToast("❌ Please enter valid IMO ID"); return; }
+            const orderId = generateOrderId();
+            currentOrder = { id: orderId, imoId: imoId, diamonds: currentQty, amount: currentAmount, mobile: DUMMY_MOBILE, status: 'pending', timestamp: Date.now() };
+            orders.unshift(currentOrder);
+            localStorage.setItem('imo_orders', JSON.stringify(orders));
+
+            try {
+                await db.ref('payments/' + orderId).set({
+                    orderId: orderId,
+                    imoId: imoId,
+                    diamonds: currentQty,
+                    amount: currentAmount,
+                    status: 'pending',
+                    timestamp: Date.now()
+                });
+                console.log('[FIREBASE] Pending order saved:', orderId);
+            } catch (firebaseError) {
+                console.error('[FIREBASE] Failed to save pending order:', firebaseError);
+            }
+
+            const rechargeBtn = document.getElementById('rechargeBtn');
+            rechargeBtn.disabled = true;
+            rechargeBtn.innerHTML = `<span class="loading-spinner"></span> Creating order...`;
+            try {
+                const response = await fetch(PAY0_API_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_mobile: DUMMY_MOBILE, customer_name: "Customer",
+                        amount: currentAmount, order_id: orderId,
+                        redirect_url: window.location.origin + '/payment-callback'
+                    })
+                });
+                const data = await response.json();
+                if (data.status === true && data.result && data.result.payment_url) {
+                    sessionStorage.setItem('pendingOrder', JSON.stringify(currentOrder));
+                    startPollingOrderStatus(orderId, currentOrder);
+
+                    const paymentUrl = data.result.payment_url;
+                    if (isInWebView()) {
+                        openPaymentInChrome(paymentUrl);
+                        showToast("Opening payment page in Chrome...");
+                    } else {
+                        window.open(paymentUrl, '_blank');
+                        showToast("Payment page opened in new tab. Complete payment there.");
+                    }
+
+                    rechargeBtn.disabled = false;
+                    rechargeBtn.innerHTML = "🚀 Proceed to Pay";
+                }
+                else {
+                    showToast("Payment Error: " + (data.message || "Unknown error"));
+                    rechargeBtn.disabled = false;
+                    rechargeBtn.innerHTML = "🚀 Proceed to Pay";
+                }
+            } catch (error) {
+                showToast("Network Error");
+                rechargeBtn.disabled = false;
+                rechargeBtn.innerHTML = "🚀 Proceed to Pay";
+            }
+        }
+
+        function showSuccessAndRedirectToWhatsApp(order) {
+            stopPolling();
+
+            const orderData = {
+                orderId: order.id,
+                imoId: order.imoId,
+                diamonds: order.diamonds,
+                amount: order.amount,
+                status: 'paid',
+                timestamp: order.timestamp || Date.now(),
+                paidAt: Date.now()
+            };
+
+            db.ref('payments/' + order.id).set(orderData)
+                .then(() => {
+                    console.log('[FIREBASE] Order saved with status: paid', order.id);
+                })
+                .catch((error) => {
+                    console.error('[FIREBASE] Error saving order:', error);
+                    db.ref('payments/' + order.id).update({
+                        status: 'paid',
+                        paidAt: Date.now()
+                    });
+                });
+            const orderDetails = `<p><strong>Order ID:</strong> ${order.id}</p><p><strong>IMO ID:</strong> ${order.imoId}</p><p><strong>💎 Diamonds:</strong> ${order.diamonds}</p><p><strong>💰 Amount:</strong> ₹${order.amount}</p>`;
+            document.getElementById('successOrderDetails').innerHTML = orderDetails;
+            document.getElementById('successOverlay').classList.add('active');
+        }
+
+        function checkPaymentSuccess() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const paymentSuccess = urlParams.get('payment_success');
+            const orderIdFromUrl = urlParams.get('order_id');
+            if (paymentSuccess || orderIdFromUrl) {
+                const savedOrder = sessionStorage.getItem('pendingOrder');
+                if (savedOrder) {
+                    try {
+                        const order = JSON.parse(savedOrder);
+                        showSuccessAndRedirectToWhatsApp(order);
+                        sessionStorage.removeItem('pendingOrder');
+                    } catch (e) { }
+                } else if (currentOrder) {
+                    showSuccessAndRedirectToWhatsApp(currentOrder);
+                }
+                window.history.replaceState({}, document.title, window.location.pathname);
+                return true;
+            }
+            return false;
+        }
+
+        function openUpiPayment() {
+            if (settings.maintenanceMode) { showToast("🔧 Maintenance mode active."); return; }
+            if (!currentOrder) { showToast("Please create order first"); return; }
+            if (paymentInitiated) { showToast("Payment already initiated"); return; }
+            paymentInitiated = true;
+            const upiLink = generateUpiLink(currentOrder.amount);
+            const payNowBtn = document.getElementById('payNowBtn');
+            const originalText = payNowBtn.innerHTML;
+            payNowBtn.innerHTML = `<span class="loading-spinner"></span> Opening UPI...`;
+            payNowBtn.disabled = true;
+            sessionStorage.setItem('upiStartTime', Date.now().toString());
+            sessionStorage.setItem('pendingOrderId', currentOrder.id);
+            sessionStorage.setItem('pendingOrderData', JSON.stringify(currentOrder));
+            localStorage.setItem('pendingOrderDataBackup', JSON.stringify(currentOrder));
+            const isAndroid = /Android/i.test(navigator.userAgent);
+            if (isAndroid) {
+                window.location.href = `intent://pay?${upiLink.split("?")[1]}#Intent;scheme=upi;end`;
+            } else {
+                window.location.href = upiLink;
+            }
+            setTimeout(() => {
+                if (paymentInitiated && !paymentCompleted) {
+                    paymentInitiated = false;
+                    payNowBtn.innerHTML = originalText;
+                    payNowBtn.disabled = false;
+                }
+            }, 60000);
+        }
+
+        function generateUpiLink(amount) {
+            const txnRef = "TXN" + Date.now();
+            return `upi://pay?pa=${encodeURIComponent(CURRENT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&tr=${txnRef}&am=${amount.toFixed(2)}&cu=INR&mc=5816`;
+        }
+
+        function checkReturnAndRedirectToWhatsApp() {
+            const startTime = sessionStorage.getItem('upiStartTime');
+            const pendingOrderId = sessionStorage.getItem('pendingOrderId');
+            let pendingOrderData = sessionStorage.getItem('pendingOrderData');
+            if (!pendingOrderData) pendingOrderData = localStorage.getItem('pendingOrderDataBackup');
+            if (startTime && pendingOrderId && pendingOrderData && paymentInitiated && !paymentCompleted) {
+                const elapsed = Date.now() - parseInt(startTime);
+                if (elapsed > 1000) {
+                    paymentCompleted = true;
+                    paymentInitiated = false;
+                    let order = null;
+                    try { order = JSON.parse(pendingOrderData); } catch (e) { }
+                    if (!order && currentOrder) order = currentOrder;
+                    sessionStorage.removeItem('upiStartTime');
+                    sessionStorage.removeItem('pendingOrderId');
+                    sessionStorage.removeItem('pendingOrderData');
+                    localStorage.removeItem('pendingOrderDataBackup');
+                    document.getElementById('paymentModal')?.classList.remove('active');
+                    if (order) showSuccessAndRedirectToWhatsApp(order);
+                    const payNowBtn = document.getElementById('payNowBtn');
+                    if (payNowBtn) {
+                        payNowBtn.innerHTML = `💸 Pay Now`;
+                        payNowBtn.disabled = false;
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast("✅ UPI ID copied!");
+            } catch {
+                prompt("Copy this UPI ID:", text);
+            }
+        }
+
+        // ========== SEARCH HISTORY FUNCTIONALITY ==========
+        function searchPurchaseHistory() {
+            const searchInput = document.getElementById('historySearchInput');
+            const resultsDiv = document.getElementById('historyResults');
+            const contentDiv = document.getElementById('historyContent');
+            const imoId = searchInput.value.trim();
+
+            if (!imoId || imoId.length < 3) {
+                contentDiv.innerHTML = `<div class="history-empty">Please enter a valid IMO ID (min 3 digits)</div>`;
+                resultsDiv.classList.add('show');
+                return;
+            }
+
+            contentDiv.innerHTML = `<div class="history-loading">🔍 Searching purchases for IMO: ${imoId}...</div>`;
+            resultsDiv.classList.add('show');
+
+            db.ref('payments').orderByChild('imoId').equalTo(imoId).once('value')
+                .then((snapshot) => {
+                    const data = snapshot.val();
+                    if (!data) {
+                        contentDiv.innerHTML = `<div class="history-empty">😕 No purchases found for IMO ID: ${imoId}</div>`;
+                        return;
+                    }
+
+                    let html = '';
+                    let totalDiamonds = 0;
+                    let totalAmount = 0;
+                    const orders = [];
+
+                    Object.keys(data).forEach((key) => {
+                        const order = data[key];
+                        if (order.status === 'paid') {
+                            orders.push(order);
+                            totalDiamonds += order.diamonds || 0;
+                            totalAmount += order.amount || 0;
+                        }
+                    });
+
+                    if (orders.length === 0) {
+                        contentDiv.innerHTML = `<div class="history-empty">😕 No successful purchases found for IMO ID: ${imoId}</div>`;
+                        return;
+                    }
+
+                    orders.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                    html += `
+                        <div style="padding:0.5rem 0.8rem; background:#eef2ff; border-radius:0.8rem; margin-bottom:0.5rem;">
+                            <strong>📊 Summary</strong><br>
+                            <span style="font-size:0.8rem;">Total Purchases: ${orders.length} | 💎 Total: ${totalDiamonds} | ₹${totalAmount}</span>
+                        </div>
+                    `;
+
+                    orders.forEach((order) => {
+                        const date = order.paidAt ? new Date(order.paidAt) : new Date(order.timestamp);
+                        const dateStr = date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                        const timeStr = date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+                        html += `
+                            <div class="history-item">
+                                <span class="h-order">#${order.orderId}</span>
+                                <span class="h-diamonds">💎 ${order.diamonds}</span>
+                                <span class="h-amount">₹${order.amount}</span>
+                                <span class="h-date">${dateStr} ${timeStr}</span>
+                            </div>
+                        `;
+                    });
+
+                    contentDiv.innerHTML = html;
+                })
+                .catch((error) => {
+                    console.error('[SEARCH] Error:', error);
+                    contentDiv.innerHTML = `<div class="history-empty">❌ Error searching. Please try again.</div>`;
+                });
+        }
+
+        // ========== EVENT LISTENERS ==========
+        const manualQtyInput = document.getElementById('manualQty');
+
+        function updateFromManualInput() {
+            let qty = parseInt(manualQtyInput.value, 10);
+            if (isNaN(qty)) qty = 1;
+            if (qty < 1) qty = 1;
+            if (qty < lockedPackQty) {
+                qty = lockedPackQty;
+                manualQtyInput.value = qty;
+                showToast(`⚠️ Cannot go below ${lockedPackQty} diamonds`);
+            }
+            currentQty = qty;
+            currentAmount = getPriceForQuantity(currentQty);
+            document.getElementById('amountDisplay').innerHTML = `₹${currentAmount}`;
+            let matched = false;
+            document.querySelectorAll('.diamond-option').forEach(el => {
+                const q = parseInt(el.dataset.qty);
+                if (q === currentQty) {
+                    el.classList.add('selected');
+                    matched = true;
+                } else el.classList.remove('selected');
+            });
+            updateProceedButtonState();
+        }
+
+        document.getElementById('historySearchBtn').addEventListener('click', searchPurchaseHistory);
+        document.getElementById('historySearchInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                searchPurchaseHistory();
+            }
+        });
+
+        manualQtyInput.addEventListener('input', updateFromManualInput);
+        manualQtyInput.addEventListener('change', updateFromManualInput);
+        document.getElementById('incrementBtn').addEventListener('click', () => {
+            manualQtyInput.value = currentQty + currentStepValue;
+            updateFromManualInput();
+        });
+        document.getElementById('decrementBtn').addEventListener('click', () => {
+            let newVal = currentQty - currentStepValue;
+            if (newVal < lockedPackQty) {
+                showToast(`⚠️ Cannot go below ${lockedPackQty} diamonds`);
+                newVal = lockedPackQty;
+            }
+            manualQtyInput.value = newVal;
+            updateFromManualInput();
+        });
+        document.getElementById('imoId').addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        document.getElementById('rechargeBtn').addEventListener('click', proceedToPayment);
+        document.getElementById('copyUpiBtn').addEventListener('click', () => copyToClipboard(CURRENT_UPI_ID));
+        document.getElementById('closePaymentModal').addEventListener('click', () => {
+            document.getElementById('paymentModal').classList.remove('active');
+            paymentInitiated = false;
+        });
+        document.getElementById('closeQrModal').addEventListener('click', () => {
+            document.getElementById('qrModal').classList.remove('active');
+        });
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'payNowBtn') openUpiPayment();
+        });
+        window.showQrMethod = () => document.getElementById('qrModal').classList.add('active');
+
+        function openTutorial() { document.getElementById('tutorialModal').classList.add('active'); }
+
+        function closeTutorial() { document.getElementById('tutorialModal').classList.remove('active'); }
+        document.getElementById('helpBtn').addEventListener('click', openTutorial);
+        window.closeTutorial = closeTutorial;
+        document.getElementById('tutorialModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeTutorial();
+        });
+        document.getElementById('paymentModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget && !paymentInitiated) document.getElementById('paymentModal').classList
+                .remove('active');
+        });
+        document.getElementById('qrModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) document.getElementById('qrModal').classList.remove('active');
+        });
+        document.getElementById('helpWhatsAppBtn').addEventListener('click', () => window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=Hello%20need%20help`, '_blank'));
+        document.getElementById('floatWhatsApp').addEventListener('click', (e) => {
+            e.preventDefault();
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=Hello%20need%20help`, '_blank');
+        });
+        document.getElementById('joinImoBtn').addEventListener('click', () => window.open('https://s.imoim.net/8czyd5',
+            '_blank'));
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && paymentInitiated) checkReturnAndRedirectToWhatsApp();
+        });
+        window.addEventListener('focus', () => {
+            if (paymentInitiated) checkReturnAndRedirectToWhatsApp();
+        });
+        window.addEventListener('pageshow', () => {
+            if (paymentInitiated) checkReturnAndRedirectToWhatsApp();
+        });
+
+        window.addEventListener('load', () => {
+            const successShown = checkPaymentSuccess();
+            if (!successShown) {
+                const pendingData = sessionStorage.getItem('pendingOrderData') || localStorage.getItem(
+                    'pendingOrderDataBackup');
+                if (pendingData && sessionStorage.getItem('upiStartTime') && Date.now() - parseInt(sessionStorage
+                    .getItem('upiStartTime')) > 2000) {
+                    paymentInitiated = true;
+                    checkReturnAndRedirectToWhatsApp();
+                }
+            }
+        });
+        document.getElementById('successOverlay').addEventListener('click', function (e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        // ========== ADMIN FUNCTIONS ==========
+        function renderAdminOrders() {
+            const tbody = document.getElementById('ordersTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            orders.forEach(order => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = order.id;
+                row.insertCell(1).innerText = order.imoId;
+                row.insertCell(2).innerText = order.diamonds;
+                row.insertCell(3).innerText = `₹${order.amount}`;
+                row.insertCell(4).innerHTML = order.status === 'paid' ? '<span class="status-paid">✓ Paid</span>' :
+                    '<span class="status-pending">⏳ Pending</span>';
+                const actionCell = row.insertCell(5);
+                if (order.status !== 'paid') {
+                    const btn = document.createElement('button');
+                    btn.innerText = '✅ Mark Paid';
+                    btn.className = 'mark-paid-btn';
+                    btn.onclick = () => {
+                        order.status = 'paid';
+                        localStorage.setItem('imo_orders', JSON.stringify(orders));
+                        renderAdminOrders();
+                        showToast(`Order ${order.id} marked paid`);
+                    };
+                    actionCell.appendChild(btn);
+                } else actionCell.innerText = 'Completed';
+            });
+        }
+
+        function renderPerDiamondRatesInAdmin() {
+            const container = document.getElementById('perDiamondRatesContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            for (let qty of packQuantities) {
+                const div = document.createElement('div');
+                div.className = 'setting-row';
+                div.style.marginBottom = '0.5rem';
+                const currentRate = perDiamondRates[qty] || defaultRates[qty] || 1.76;
+                div.innerHTML = `<label style="min-width:100px;">${qty} Diamonds:</label>
+                         <input type="number" id="rate_${qty}" value="${currentRate}" step="0.01" min="0.5" style="width:100px;">
+                         <span>₹ per diamond → Pack price: ₹${Math.round(currentRate * qty)}</span>`;
+                container.appendChild(div);
+            }
+        }
+
+        function saveAllPerDiamondRatesToFirebase() {
+            for (let qty of packQuantities) {
+                const input = document.getElementById(`rate_${qty}`);
+                if (input) {
+                    const newRate = parseFloat(input.value);
+                    if (!isNaN(newRate) && newRate > 0) perDiamondRates[qty] = newRate;
+                }
+            }
+            savePricesToFirebase();
+        }
+
+        // Load stored orders
+        const storedOrders = localStorage.getItem('imo_orders');
+        if (storedOrders) orders = JSON.parse(storedOrders);
+        const savedUpi = localStorage.getItem('imo_upi_id');
+        if (savedUpi) CURRENT_UPI_ID = savedUpi;
+
+        loadPricesAndTickerFromFirebase();
+
+        function updateUpiId(newUpiId) {
+            if (!newUpiId || newUpiId.trim() === '') {
+                showToast("❌ Invalid UPI ID");
+                return false;
+            }
+            CURRENT_UPI_ID = newUpiId.trim();
+            localStorage.setItem('imo_upi_id', CURRENT_UPI_ID);
+            document.getElementById('upiIdDisplay').innerHTML = CURRENT_UPI_ID;
+            document.getElementById('qrUpiId').innerHTML = CURRENT_UPI_ID;
+            showToast(`✅ UPI ID updated to: ${CURRENT_UPI_ID}`);
+            return true;
+        }
+
+        const adminModal = document.getElementById('adminModal');
+        document.getElementById('adminToggleBtn').addEventListener('click', () => adminModal.classList.add('active'));
+        document.getElementById('closeAdminModal').addEventListener('click', () => adminModal.classList.remove('active'));
+
+        document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                document.getElementById('adminLoginSection').style.display = 'none';
+                document.getElementById('adminPanelSection').style.display = 'block';
+                renderAdminOrders();
+                renderPerDiamondRatesInAdmin();
+                document.getElementById('adminTickerMsg').value = tickerMessages.join(' | ');
+                document.getElementById('adminUpiId').value = CURRENT_UPI_ID;
+                document.getElementById('adminError').innerText = '';
+                document.getElementById('adminToggleBtn').classList.add('logged-in');
+            } catch (err) {
+                document.getElementById('adminError').innerText = 'Login failed: ' + err.message;
+            }
+        });
+
+        document.getElementById('adminLogoutBtn').addEventListener('click', async () => {
+            await auth.signOut();
+            document.getElementById('adminLoginSection').style.display = 'block';
+            document.getElementById('adminPanelSection').style.display = 'none';
+            document.getElementById('adminEmail').value = '';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminToggleBtn').classList.remove('logged-in');
+        });
+
+        document.getElementById('updateUpiBtn').addEventListener('click', () => {
+            const newUpi = document.getElementById('adminUpiId').value.trim();
+            updateUpiId(newUpi);
+        });
+
+        document.getElementById('saveRatesBtn').addEventListener('click', () => {
+            saveAllPerDiamondRatesToFirebase();
+        });
+
+        document.getElementById('updateTickerBtn').addEventListener('click', () => {
+            const msg = document.getElementById('adminTickerMsg').value;
+            if (msg) {
+                tickerMessages = msg.split('|').map(s => s.trim());
+                if (tickerMessages.length === 0) tickerMessages = ["✨ Easy UI • Fast Recharge"];
+                tickerMessageString = tickerMessages.join(' | ');
+                updateTickerDisplay();
+                saveTickerToFirebase();
+                showToast("Ticker updated for all users!");
+            }
+        });
+
+        document.getElementById('toggleMaintenanceBtn').addEventListener('click', () => {
+            settings.maintenanceMode = !settings.maintenanceMode;
+            localStorage.setItem('imo_maintenance_mode', settings.maintenanceMode);
+            updateMaintenanceUI();
+            showToast(settings.maintenanceMode ? "Maintenance mode ON" : "Maintenance mode OFF");
+        });
+
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                document.getElementById('adminLoginSection').style.display = 'none';
+                document.getElementById('adminPanelSection').style.display = 'block';
+                renderAdminOrders();
+                renderPerDiamondRatesInAdmin();
+                document.getElementById('adminTickerMsg').value = tickerMessages.join(' | ');
+                document.getElementById('adminUpiId').value = CURRENT_UPI_ID;
+                document.getElementById('adminToggleBtn').classList.add('logged-in');
+            } else {
+                document.getElementById('adminLoginSection').style.display = 'block';
+                document.getElementById('adminPanelSection').style.display = 'none';
+                document.getElementById('adminToggleBtn').classList.remove('logged-in');
+            }
+        });
+
+        adminModal.addEventListener('click', (e) => {
+            if (e.target === adminModal) adminModal.classList.remove('active');
+        });
+
+        const savedMaintenance = localStorage.getItem('imo_maintenance_mode');
+        if (savedMaintenance !== null) settings.maintenanceMode = savedMaintenance === 'true';
+        updateMaintenanceUI();
+
+        let tickerIdx = 0;
+        setInterval(() => {
+            const ticker = document.getElementById('tickerText');
+            if (ticker && tickerMessages.length && !settings.maintenanceMode) {
+                tickerIdx = (tickerIdx + 1) % tickerMessages.length;
+                ticker.innerText = tickerMessages[tickerIdx] + "   ⚡   " + tickerMessages[tickerIdx];
+            }
+        }, 4000);
+
+        buildGrid();
+        updateUI();
+    </script>
+</body>
+
+</html>
